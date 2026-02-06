@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+
+<svg
+   viewBox="0 0 24 32"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+
+	<style>
+		.text-small {
+		  font: italic 8px sans-serif;
+		  font-weight:bold;
+		  fill:red;
+		}
+		rect {
+			fill:white;
+		}
+		
+	</style>
+	<g fill="white" fill-opacity="0" stroke="#000" stroke-width="2">
+		<path
+			d="M 2 2 v 24 h 18 v -18 l -6 -6 h -13 m 13 0 v 6 h 6"
+		/>
+	</g>
+	<g	fill="black"
+		fill-opacity="1"
+		stroke="#000"
+		stroke-width="2"
+		transform="
+				rotate(180 15 20)
+		"
+	>
+		<path
+			d="M 15 20 h -6 l 6 -8 l 6 8 h -4 v 8 h -4 v -8"
+		/>
+	</g>
+</svg>

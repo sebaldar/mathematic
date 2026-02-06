@@ -1,0 +1,4 @@
+# Evita di caricare i file generati dal Makefile
+public/wasm/*.js
+public/wasm/*.wasm
+*.o

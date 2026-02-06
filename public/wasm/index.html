@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MATHEMATICS</title>
+
+    <link rel="stylesheet" href="/css/main.css">
+
+    <script src="/wasm/math.js" defer></script>
+
+    <style>
+/* Stili rapidi per popup e layout responsive */
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        .result {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .out {
+            flex: 1;
+            min-width: 320px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+            padding: 1.5rem;
+            box-sizing: border-box;
+        }
+
+        .in textarea {
+            width: 100%;
+            border-radius: 5px;
+        }
+
+        .out {
+            white-space: pre-wrap;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            background: #fdfdfd;
+            overflow: auto;
+        }
+
+        button, .btn {
+            padding: 0.7rem 1.4rem;
+            font-size: 1.1rem;
+            background: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover, .btn:hover {
+            background: #1f6391;
+        }
+
+        .popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 1.8rem;
+            border-radius: 12px;
+            max-width: 90%;
+            max-height: 85vh;
+            overflow: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.6rem;
+            cursor: pointer;
+            color: #555;
+        }
+
+        select.list_file {
+            width: 100%;
+            padding: 0.6rem;
+            font-size: 1.05rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 800px) {
+            .result {
+                flex-direction: column;
+            }
+            .in, .out {
+                width: 100%;
+            }
+        }        
+        
+        .in {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        .in h3 {
+            margin: 0 0 0.8rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .in h3 img {
+            width: 36px;
+            height: 36px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <button class="btn menu-btn">☰ Menu</button>
+    </div>
+    <h1>MATHEMATICS</h1>
+    <div>
+        <button class="btn info-btn">i</button>
+        <button class="btn power-btn">⏻</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="result">
+        <!-- Pannello di input -->
+        <div class="in panel">
+            <h3>
+                Sistema equazioni
+                <a href="/help/console.html" target="_blank">
+                    <img src="/svg/info.svg" alt="info" style="vertical-align:middle;">
+                </a>
+                <button type="button" class="btn esempi-btn" title="Esempi">
+                    <img src="/svg/down_load.svg" alt="esempi"/>
+                </button>
+            </h3>
+
+            <!-- FORM SPOSTATO QUI DENTRO -->
+            <form id="execForm">
+<textarea id="myTextarea" placeholder="Scrivi qui una equazione...
+[p.es. tan(2*x+1)=1]
+Oppure un sistema non lineare...">
+</textarea>
+                <div style="margin-top: 1rem; text-align: center;">
+                    <button type="submit">Esegui</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Pannello di output -->
+        <div class="out panel">
+            <!-- Qui esce il risultato testuale -->
+        </div>
+    </div>
+
+    <div class="svg" style="margin-top:2rem; text-align:center;">
+        <!-- Qui eventuale SVG / plot -->
+    </div>
+
+</div>
+
+<!-- Popup esempi -->
+<div class="popup" id="esempiPopup">
+    <div class="popup-content">
+        <span class="close-btn" id="closeEsempi">×</span>
+        <h3>Esempi</h3>
+        <select id="list_file" class="list_file">
+            <option value="">Caricamento...</option>
+        </select>
+    </div>
+</div>
+
+<!-- Popup info -->
+<div class="popup" id="infoPopup">
+    <div class="popup-content">
+        <span class="close-btn" id="closeInfo">×</span>
+        <p>Risolve sistemi di equazioni non lineari.</p>
+    </div>
+</div>
+
+<footer>
+    <p style="text-align:center; padding:1.5rem; color:#777;">
+        © Matematica solver — 2026
+    </p>
+</footer>
+
+<script>
+//<![CDATA[
+
+const textarea = document.getElementById("myTextarea");
+const outputDiv = document.querySelector(".out");
+const esempiBtn = document.querySelector(".esempi-btn");
+const esempiPopup = document.getElementById("esempiPopup");
+const listFileSelect = document.getElementById("list_file");
+
+// Esecuzione WASM
+function execute() {
+    if (typeof Module === "undefined" || !Module.programm) {
+        outputDiv.textContent = "WASM non ancora caricato...";
+        return;
+    }
+    const result = Module.programm(textarea.value);
+    outputDiv.innerHTML = result;
+}
+
+// Submit del form (ora dentro .in)
+document.getElementById("execForm").addEventListener("submit", e => {
+    e.preventDefault();
+    execute();
+});
+
+let WEBSOCKET_ri5 = null;
+
+function initWebSocket() {
+    const host = "wss://math.baldoweb.it";
+    const port = 2511;
+    const query = `id_pagina=index`;
+
+    WEBSOCKET_ri5 = new WebSocket(`${host}:${port}?${query}`);
+
+    WEBSOCKET_ri5.onopen = () => {
+        console.log("WebSocket connesso:", WEBSOCKET_ri5.url);
+        // Esempio: richiesta has_user
+        WEBSOCKET_ri5.send(JSON.stringify({
+            pagina: "LOGIN",
+            doc: "has_user"
+        }));
+    };
+
+    WEBSOCKET_ri5.onmessage = (event) => {
+        const msg = event.data;
+
+        if (msg.startsWith("<?xml")) {
+            // manage_xml(msg);  ← mantieni se esiste in on_message.js
+            return;
+        }
+
+        try {
+            const obj = JSON.parse(msg);
+            handleMessage(obj);
+        } catch (e) {
+            console.error("Errore parsing messaggio:", e);
+        }
+    };
+
+    WEBSOCKET_ri5.onerror = err => console.error("WS error", err);
+    WEBSOCKET_ri5.onclose = () => console.log("WebSocket chiuso");
+}
+
+function handleMessage(obj) {
+    switch (obj.tipo) {
+        case "has_user":
+            if (obj.status === "ko") {
+                // reindirizzamento login (adatta al tuo caso)
+//                window.location.href = "/login";
+            }
+            break;
+
+        case "esempi":
+            showEsempiPopup(obj.list_files, obj.pageX, obj.pageY);
+            break;
+
+        case "download_esempio":
+            textarea.value = obj.content;
+            execute();
+            listFileSelect.style.opacity = "1";
+            break;
+
+        case "svg_equazione":
+            document.querySelector(".svg").innerHTML = obj.svg_equazione;
+            break;
+
+        // altri casi...
+    }
+}
+
+function showEsempiPopup(list_files, pageX, pageY) {
+    listFileSelect.innerHTML = "";
+    list_files.forEach(file => {
+        const opt = document.createElement("option");
+        opt.value = file;
+        opt.textContent = file;
+        listFileSelect.appendChild(opt);
+    });
+
+    esempiPopup.style.display = "flex";
+
+    // Opzionale: posizionamento vicino al click
+    // esempiPopup.style.left = pageX + "px";
+    // esempiPopup.style.top  = pageY + "px";
+}
+
+// Click su "Esempi"
+esempiBtn.addEventListener("click", e => {
+    e.preventDefault();
+    if (WEBSOCKET_ri5?.readyState === WebSocket.OPEN) {
+        WEBSOCKET_ri5.send(JSON.stringify({
+            pagina: "WASM",
+            doc: "esempi",
+            pageX: e.pageX,
+            pageY: e.pageY
+        }));
+    }
+});
+
+// Cambio selezione esempio
+listFileSelect.addEventListener("change", function() {
+    if (!this.value) return;
+    this.style.opacity = "0.4";
+
+    WEBSOCKET_ri5.send(JSON.stringify({
+        pagina: "WASM",
+        doc: "download_esempio",
+        file: this.value
+    }));
+});
+
+// Chiudi popup
+document.getElementById("closeEsempi").addEventListener("click", () => {
+    esempiPopup.style.display = "none";
+});
+document.getElementById("closeInfo").addEventListener("click", () => {
+    document.getElementById("infoPopup").style.display = "none";
+});
+
+// Avvia WebSocket quando la pagina è pronta
+window.addEventListener("load", () => {
+    initWebSocket();
+});
+
+
+
+
+
+// Click su "Esempi"
+esempiBtn.addEventListener("click", e => {
+    e.preventDefault();
+    if (WEBSOCKET_ri5?.readyState === WebSocket.OPEN) {
+        WEBSOCKET_ri5.send(JSON.stringify({
+            pagina: "WASM",
+            doc: "esempi",
+            pageX: e.pageX,
+            pageY: e.pageY
+        }));
+    }
+});
+
+// Cambio selezione esempio
+listFileSelect.addEventListener("change", function() {
+    if (!this.value) return;
+    this.style.opacity = "0.4";
+
+    WEBSOCKET_ri5.send(JSON.stringify({
+        pagina: "WASM",
+        doc: "download_esempio",
+        file: this.value
+    }));
+});
+
+// Chiudi popup
+document.getElementById("closeEsempi").addEventListener("click", () => {
+    esempiPopup.style.display = "none";
+});
+document.getElementById("closeInfo").addEventListener("click", () => {
+    document.getElementById("infoPopup").style.display = "none";
+});
+
+// Avvia WebSocket
+window.addEventListener("load", () => {
+    initWebSocket();
+});
+
+//]]>
+</script>
+
+</body>
+</html>

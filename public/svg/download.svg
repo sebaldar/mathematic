@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 24 32"
+   id="icon_account"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+
+	<style>
+		.text-small {
+		  font: italic 4px sans-serif;
+		}
+		rect {
+			fill:black;
+		}
+	</style>
+  
+	<g fill="black" fill-opacity="0" stroke="#000" stroke-width="3">
+		<path
+			d="M 6 5 h 16 m -16 4 h 16 m -16 6 h 16 l -8 8 l -7.3 -8 m 0 9 v 3 h 16 v -3"
+		/>
+	</g>
+
+</svg>

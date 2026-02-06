@@ -1,0 +1,7 @@
+installazione emscripten
+https://emscripten.org/docs/getting_started/downloads.html
+
+esempio per stringhe
+https://gist.github.com/ingride/7bb61483127d1f6d85a35d772b589090
+
+source ~/EMSDK/emsdk/emsdk_env.sh
